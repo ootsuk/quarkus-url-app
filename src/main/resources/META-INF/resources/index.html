@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL短縮サービス - Quarkus</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="8" fill="url(#gradient)"/>
+                    <path d="M12 20L18 14L24 20L18 26L12 20Z" fill="white"/>
+                    <path d="M18 14L24 20L30 14L24 8L18 14Z" fill="white" opacity="0.7"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>URL短縮サービス</h1>
+            </div>
+            <p class="subtitle">長いURLを短く、シンプルに。</p>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- 入力フォーム -->
+            <div class="card">
+                <h2>URLを短縮する</h2>
+                <form id="shortenForm">
+                    <div class="form-group">
+                        <label for="originalUrl">短縮したいURL</label>
+                        <input 
+                            type="url" 
+                            id="originalUrl" 
+                            name="originalUrl" 
+                            placeholder="https://example.com/very/long/url/path"
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customCode">
+                            カスタム短縮コード（オプション）
+                            <span class="label-hint">空白の場合は自動生成されます</span>
+                        </label>
+                        <div class="custom-code-input">
+                            <span class="prefix">localhost:8080/s/</span>
+                            <input 
+                                type="text" 
+                                id="customCode" 
+                                name="customCode" 
+                                placeholder="my-link"
+                                pattern="[a-zA-Z0-9_-]{3,20}"
+                                title="3-20文字の英数字、ハイフン、アンダースコアのみ"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <small class="help-text">3-20文字の英数字、ハイフン（-）、アンダースコア（_）が使用可能</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span class="btn-text">短縮URLを作成</span>
+                        <span class="btn-loader" style="display: none;">
+                            <svg class="spinner" viewBox="0 0 50 50">
+                                <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                            </svg>
+                        </span>
+                    </button>
+                </form>
+
+                <!-- エラーメッセージ -->
+                <div id="errorMessage" class="alert alert-error" style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                    <span id="errorText"></span>
+                </div>
+
+                <!-- 成功結果 -->
+                <div id="resultContainer" class="result-container" style="display: none;">
+                    <div class="result-header">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <h3>短縮URL作成完了！</h3>
+                    </div>
+
+                    <div class="result-content">
+                        <div class="url-display">
+                            <label>短縮URL</label>
+                            <div class="url-box">
+                                <a id="shortUrl" href="#" target="_blank" rel="noopener noreferrer"></a>
+                                <button class="btn-copy" id="copyBtn" title="コピー">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/>
+                                        <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="url-info">
+                            <div class="info-item">
+                                <span class="info-label">元のURL:</span>
+                                <span id="originalUrlDisplay" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">短縮コード:</span>
+                                <span id="shortCodeDisplay" class="info-value code"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" id="createAnotherBtn">
+                        別のURLを短縮する
+                    </button>
+                </div>
+            </div>
+
+            <!-- 機能説明 -->
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>高速</h3>
+                    <p>Quarkusによる超高速な処理</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>カスタマイズ可能</h3>
+                    <p>好きな短縮コードを指定可能</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>永続化</h3>
+                    <p>データベースに安全に保存</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>Powered by <strong>Quarkus</strong> + <strong>Kotlin</strong></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+2025-10-10 16:49:04.101922+09:00 jdbc[4]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: テーブル "HTE_URLENTITY" はすでに存在します
+Table "HTE_URLENTITY" already exists; SQL statement:
+create global temporary table HTE_UrlEntity(rn_ integer not null, createdAt timestamp(6), id bigint, originalUrl varchar(255), shortCode varchar(255), primary key (rn_)) transactional [42101-230]
+2025-10-10 16:51:37.278373+09:00 jdbc[5]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: テーブル "HTE_URLENTITY" はすでに存在します
+Table "HTE_URLENTITY" already exists; SQL statement:
+create global temporary table HTE_UrlEntity(rn_ integer not null, createdAt timestamp(6), id bigint, originalUrl varchar(255), shortCode varchar(255), primary key (rn_)) transactional [42101-230]
